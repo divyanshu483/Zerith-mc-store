@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZERITH MC SHOP</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00ff41;
+    --dark-green: #00aa2a;
+    --gold: #ffd700;
+    --orange: #ff6b00;
+    --red: #ff2200;
+    --bg: #0a0a0a;
+    --bg2: #111411;
+    --panel: #0d1a0d;
+    --border: #1a3a1a;
+    --text: #c8ffc8;
+    --dim: #4a7a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'VT323', monospace;
+    font-size: 18px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect width='16' height='16' fill='%2300ff41'/%3E%3C/svg%3E") 8 8, auto;
+  }
+
+  /* Scanlines overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Pixel grid background */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.03) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    padding: 40px 20px 30px;
+    border-bottom: 3px solid var(--green);
+    margin-bottom: 40px;
+    position: relative;
+  }
+
+  .header::before {
+    content: '████████████████████████████████████';
+    display: block;
+    color: var(--dark-green);
+    font-size: 10px;
+    letter-spacing: -1px;
+    opacity: 0.4;
+    margin-bottom: 10px;
+  }
+
+  .store-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(20px, 4vw, 36px);
+    color: var(--gold);
+    text-shadow:
+      4px 4px 0 #8b6914,
+      0 0 30px rgba(255,215,0,0.5),
+      0 0 60px rgba(255,215,0,0.2);
+    animation: titlePulse 2s ease-in-out infinite alternate;
+    line-height: 1.4;
+    letter-spacing: 2px;
+  }
+
+  @keyframes titlePulse {
+    from { text-shadow: 4px 4px 0 #8b6914, 0 0 20px rgba(255,215,0,0.4); }
+    to { text-shadow: 4px 4px 0 #8b6914, 0 0 50px rgba(255,215,0,0.8), 0 0 80px rgba(255,165,0,0.4); }
+  }
+
+  .gems {
+    font-size: 28px;
+    margin: 8px 0;
+    display: block;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .tagline {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    color: var(--orange);
+    margin-top: 16px;
+    letter-spacing: 1px;
+    animation: blink 1.5s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* SECTION HEADERS */
+  .section {
+    margin-bottom: 36px;
+  }
+
+  .section-header {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 13px;
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-left: 4px solid var(--green);
+    background: linear-gradient(90deg, rgba(0,255,65,0.1), transparent);
+    letter-spacing: 1px;
+  }
+
+  .section-header.gold { color: var(--gold); border-color: var(--gold); background: linear-gradient(90deg, rgba(255,215,0,0.1), transparent); }
+  .section-header.orange { color: var(--orange); border-color: var(--orange); background: linear-gradient(90deg, rgba(255,107,0,0.1), transparent); }
+  .section-header.red { color: #ff5500; border-color: #ff5500; background: linear-gradient(90deg, rgba(255,85,0,0.1), transparent); }
+  .section-header.purple { color: #cc88ff; border-color: #cc88ff; background: linear-gradient(90deg, rgba(204,136,255,0.1), transparent); }
+  .section-header.cyan { color: #00ffff; border-color: #00ffff; background: linear-gradient(90deg, rgba(0,255,255,0.1), transparent); }
+
+  /* ITEM GRID */
+  .items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .item-card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    padding: 16px;
+    position: relative;
+    transition: all 0.15s;
+    cursor: pointer;
+    overflow: hidden;
+    image-rendering: pixelated;
+  }
+
+  .item-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(0,255,65,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .item-card:hover {
+    border-color: var(--green);
+    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(0,255,65,0.2), inset 0 0 20px rgba(0,255,65,0.05);
+  }
+
+  .item-card:hover::before { opacity: 1; }
+
+  /* Pixel corner accents */
+  .item-card::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 8px; height: 8px;
+    background: var(--green);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .item-card:hover::after { opacity: 1; }
+
+  .item-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+  .item-name {
+    font-size: 20px;
+    color: #e0ffe0;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+
+  .item-price {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .buy-btn {
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    border: 2px solid var(--green);
+    color: var(--green);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 1px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .buy-btn::before {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0; bottom: 0;
+    width: 100%;
+    background: var(--green);
+    transition: left 0.2s;
+    z-index: -1;
+  }
+
+  .buy-btn:hover {
+    color: #000;
+    background: var(--green);
+    box-shadow: 0 0 16px rgba(0,255,65,0.5);
+  }
+
+  .buy-btn:active { transform: scale(0.97); }
+
+  /* DIVIDER */
+  .divider {
+    text-align: center;
+    color: var(--dim);
+    font-size: 14px;
+    margin: 10px 0 30px;
+    letter-spacing: 2px;
+  }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    border-top: 3px solid var(--border);
+    margin-top: 40px;
+    color: var(--dim);
+    font-size: 16px;
+  }
+
+  .footer .dc-handle {
+    color: #7289da;
+    font-size: 22px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+  }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: #0a1a0a;
+    border: 3px solid var(--green);
+    max-width: 520px;
+    width: 100%;
+    position: relative;
+    box-shadow: 0 0 60px rgba(0,255,65,0.3), inset 0 0 40px rgba(0,0,0,0.5);
+    animation: modalIn 0.2s ease;
+  }
+
+  @keyframes modalIn {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .modal-header {
+    background: linear-gradient(90deg, rgba(0,255,65,0.15), rgba(0,255,65,0.05));
+    border-bottom: 2px solid var(--border);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-title {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+
+  .modal-close {
+    background: none;
+    border: 2px solid var(--red);
+    color: var(--red);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    width: 32px; height: 32px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .modal-close:hover { background: var(--red); color: #000; }
+
+  .modal-body { padding: 24px; }
+
+  .ticket {
+    border: 2px dashed var(--green);
+    padding: 20px;
+    position: relative;
+    background: rgba(0,255,65,0.03);
+  }
+
+  .ticket::before {
+    content: '🎫 PURCHASE TICKET';
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--gold);
+    display: block;
+    text-align: center;
+    margin-bottom: 16px;
+    letter-spacing: 2px;
+  }
+
+  .ticket-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(0,255,65,0.1);
+    font-size: 17px;
+  }
+
+  .ticket-row:last-of-type { border-bottom: none; }
+  .ticket-label { color: var(--dim); }
+  .ticket-value { color: #fff; font-weight: bold; }
+  .ticket-value.price { color: var(--gold); font-family: 'Press Start 2P', monospace; font-size: 13px; }
+  .ticket-value.id { color: var(--green); font-size: 13px; }
+
+  .ticket-id-row {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px dashed rgba(0,255,65,0.3);
+    font-size: 13px;
+    text-align: center;
+    color: var(--dim);
+  }
+
+  /* QR Section */
+  .qr-section {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  .qr-label {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    color: var(--orange);
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .qr-box {
+    display: inline-block;
+    background: #fff;
+    padding: 12px;
+    border: 3px solid var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .qr-box img { display: block; width: 180px; height: 180px; image-rendering: pixelated; }
+
+  .dc-contact {
+    background: rgba(114,137,218,0.15);
+    border: 2px solid #7289da;
+    padding: 12px 16px;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+  }
+
+  .dc-icon { font-size: 22px; }
+  .dc-text { flex: 1; }
+  .dc-name { color: #7289da; font-family: 'Press Start 2P', monospace; font-size: 10px; }
+  .dc-sub { color: var(--dim); font-size: 14px; margin-top: 4px; }
+
+  .claim-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px;
+    background: linear-gradient(90deg, #00aa2a, #00ff41);
+    border: none;
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 0 #007a1a;
+  }
+
+  .claim-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #007a1a, 0 0 20px rgba(0,255,65,0.4);
+  }
+
+  .claim-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #007a1a; }
+
+  /* TICKER */
+  .ticker {
+    background: #000;
+    border-top: 2px solid var(--green);
+    border-bottom: 2px solid var(--green);
+    padding: 8px 0;
+    margin-bottom: 30px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .ticker-inner {
+    display: inline-block;
+    animation: ticker 20s linear infinite;
+    color: var(--green);
+    font-size: 15px;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+  }
+
+  /* Pixel stars decoration */
+  .pixel-star {
+    display: inline-block;
+    animation: spin 4s linear infinite;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .badge {
+    display: inline-block;
+    background: var(--red);
+    color: #fff;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 7px;
+    padding: 2px 6px;
+    margin-left: 8px;
+    vertical-align: middle;
+    animation: badgePulse 1s ease-in-out infinite alternate;
+  }
+
+  @keyframes badgePulse {
+    from { background: var(--red); }
+    to { background: #ff6600; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 30px; left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: var(--green);
+    color: #000;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    padding: 12px 24px;
+    z-index: 9000;
+    transition: transform 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="ticker">
+  <span class="ticker-inner">
+    ⚔️ ZERITH MC SHOP — BEST PRICES GUARANTEED &nbsp;&nbsp;&nbsp; 💎 TRUSTED SELLER &nbsp;&nbsp;&nbsp; ⛏️ INSTANT DELIVERY &nbsp;&nbsp;&nbsp; 👑 BUY TODAY. DOMINATE TOMORROW. &nbsp;&nbsp;&nbsp; 🔥 LIMITED STOCK — ACT FAST &nbsp;&nbsp;&nbsp; 💰 CHEAPEST IN SERVER &nbsp;&nbsp;&nbsp;
+  </span>
+</div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <span class="gems">💎✨💎</span>
+    <div class="store-title">ZERITH MC SHOP</div>
+    <div class="tagline">▶ BUY TODAY. DOMINATE TOMORROW. ◀</div>
+  </div>
+
+  <!-- MONEY DEALS -->
+  <div class="section">
+    <div class="section-header gold">💰 MONEY DEALS</div>
+    <div class="items-grid">
+      <div class="item-card" onclick="openModal('1 Million', '₹10', '💰')">
+        <span class="item-icon">💰</span>
+        <div class="item-name">1 Million</div>
+        <div class="item-price">₹10</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('10 Million', '₹70', '💰')">
+        <span class="item-icon">💰</span>
+        <div class="item-name">10 Million</div>
+        <div class="item-price">₹70</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('100 Million', '₹450', '💰')">
+        <span class="item-icon">💰</span>
+        <div class="item-name">100 Million</div>
+        <div class="item-price">₹450</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('200 Million', '₹800', '💰')">
+        <span class="item-icon">💰</span>
+        <div class="item-name">200 Million</div>
+        <div class="item-price">₹800</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('500 Million', '₹1500', '💰')">
+        <span class="item-icon">💰</span>
+        <div class="item-name">500 Million</div>
+        <div class="item-price">₹1,500</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('1 Billion', '₹2500', '💸')">
+        <span class="item-icon">💸</span>
+        <div class="item-name">1 Billion <span class="badge">HOT</span></div>
+        <div class="item-price">₹2,500</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+
+  <!-- NETHERITE -->
+  <div class="section">
+    <div class="section-header red">⛏️ NETHERITE DEALS 🔥</div>
+    <div class="items-grid">
+      <div class="item-card" onclick="openModal('1 Netherite Ingot', '₹10', '🔥')">
+        <span class="item-icon">🔥</span>
+        <div class="item-name">1 Netherite Ingot</div>
+        <div class="item-price">₹10</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('10 Netherite Ingots', '₹80', '🔥')">
+        <span class="item-icon">🔥</span>
+        <div class="item-name">10 Netherite Ingots</div>
+        <div class="item-price">₹80</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+
+  <!-- SMITHING TEMPLATES -->
+  <div class="section">
+    <div class="section-header orange">🛠️ SMITHING TEMPLATES 📜</div>
+    <div class="items-grid">
+      <div class="item-card" onclick="openModal('1 Smithing Template', '₹20', '📜')">
+        <span class="item-icon">📜</span>
+        <div class="item-name">1 Smithing Template</div>
+        <div class="item-price">₹20</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('5 Smithing Templates', '₹80', '📜')">
+        <span class="item-icon">📜</span>
+        <div class="item-name">5 Smithing Templates</div>
+        <div class="item-price">₹80</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+
+  <!-- ARMOR TRIMS -->
+  <div class="section">
+    <div class="section-header purple">✨ ARMOR TRIMS (ANY) ✨</div>
+    <div class="items-grid">
+      <div class="item-card" onclick="openModal('1 Armor Trim', '₹25', '✨')">
+        <span class="item-icon">✨</span>
+        <div class="item-name">1 Armor Trim <span style="color:#cc88ff;font-size:13px;">(Any)</span></div>
+        <div class="item-price">₹25</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('5 Armor Trims', '₹100', '✨')">
+        <span class="item-icon">✨</span>
+        <div class="item-name">5 Armor Trims <span style="color:#cc88ff;font-size:13px;">(Any)</span></div>
+        <div class="item-price">₹100</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">━━━━━━━━━━━━━━━━━━━━━━━━━━━━━</div>
+
+  <!-- MACE DEALS -->
+  <div class="section">
+    <div class="section-header cyan">🔨 MACE DEALS ⚔️</div>
+    <div class="items-grid">
+      <div class="item-card" onclick="openModal('Enchanted Mace', '₹100', '⚔️')">
+        <span class="item-icon">⚔️</span>
+        <div class="item-name">Enchanted Mace <span class="badge">OP</span></div>
+        <div class="item-price">₹100</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+      <div class="item-card" onclick="openModal('Normal Mace', '₹50', '🔨')">
+        <span class="item-icon">🔨</span>
+        <div class="item-name">Normal Mace</div>
+        <div class="item-price">₹50</div>
+        <button class="buy-btn">[ BUY NOW ]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div style="font-family:'Press Start 2P',monospace; font-size:10px; color:var(--gold); margin-bottom:12px;">
+      🌟 ZERITH MC SHOP 🌟
+    </div>
+    <div style="margin-bottom:8px;">Contact us on Discord to claim your order:</div>
+    <div class="dc-name">📨 DM: @zerith_owner (ID: 1332397021612474400)</div>
+    <div style="margin-top:16px; color:var(--dim); font-size:14px;">
+      ⚡ All sales final. Delivery after payment confirmation. ⚡
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-title">🎫 ORDER DETAILS</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- TICKET -->
+      <div class="ticket">
+        <div class="ticket-row">
+          <span class="ticket-label">ITEM:</span>
+          <span class="ticket-value" id="ticketItem">—</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">PRICE:</span>
+          <span class="ticket-value price" id="ticketPrice">—</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">STORE:</span>
+          <span class="ticket-value" style="color:var(--gold)">ZERITH MC SHOP</span>
+        </div>
+        <div class="ticket-row">
+          <span class="ticket-label">STATUS:</span>
+          <span class="ticket-value" style="color:#00ff41;">⬛ PENDING PAYMENT</span>
+        </div>
+        <div class="ticket-id-row">
+          TICKET ID: <span class="ticket-value id" id="ticketId">—</span>
+        </div>
+      </div>
+
+      <!-- QR CODE -->
+      <div class="qr-section">
+        <div class="qr-label">📱 SCAN TO PAY (UPI)</div>
+        <div class="qr-box">
+          <img id="qrImg" src="" alt="QR Code">
+        </div>
+        <div style="font-size:14px; color:var(--dim);">Scan with any UPI app · Google Pay · PhonePe · Paytm</div>
+      </div>
+
+      <!-- DC CONTACT -->
+      <div class="dc-contact">
+        <div class="dc-icon">💬</div>
+        <div class="dc-text">
+          <div class="dc-name">Discord: @zerith_owner</div>
+          <div class="dc-sub">After payment, DM your Ticket ID to claim your order</div>
+        </div>
+      </div>
+
+      <button class="claim-btn" onclick="copyTicket()">
+        📋 COPY TICKET ID TO CLAIM
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ TICKET ID COPIED!</div>
+
+<script>
+  let currentTicketId = '';
+
+  function generateTicketId() {
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    let id = 'ZMC-';
+    for (let i = 0; i < 8; i++) id += chars[Math.floor(Math.random() * chars.length)];
+    return id;
+  }
+
+  function openModal(item, price, icon) {
+    currentTicketId = generateTicketId();
+    document.getElementById('ticketItem').textContent = icon + ' ' + item;
+    document.getElementById('ticketPrice').textContent = price;
+    document.getElementById('ticketId').textContent = currentTicketId;
+
+    // Generate QR code using QR Server API
+    const qrData = encodeURIComponent(
+      `ZERITH MC SHOP\nItem: ${item}\nPrice: ${price}\nTicket: ${currentTicketId}\nDM on Discord: @zerith_owner`
+    );
+    document.getElementById('qrImg').src = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${qrData}&bgcolor=ffffff&color=000000&margin=4`;
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modalOverlay')) closeModal();
+  }
+
+  function copyTicket() {
+    const text = `🎫 ZERITH MC SHOP ORDER\nTicket ID: ${currentTicketId}\nItem: ${document.getElementById('ticketItem').textContent}\nPrice: ${document.getElementById('ticketPrice').textContent}\nDM @zerith_owner on Discord to claim!`;
+    navigator.clipboard.writeText(text).catch(() => {});
+
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+
+</body>
+</html>
